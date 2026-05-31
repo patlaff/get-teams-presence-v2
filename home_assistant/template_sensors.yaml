@@ -1,0 +1,46 @@
+# Template sensor that wraps the REST sensors with a friendly icon and
+# a single unified state.  Paste into your configuration.yaml under a
+# `template:` key, or place in a dedicated templates.yaml.
+#
+# Requires the REST sensors from rest_sensors.yaml to be configured first.
+
+template:
+  - sensor:
+      - name: "Teams Status"
+        unique_id: teams_presence_status_display
+        state: "{{ states('sensor.teams_availability') }}"
+        icon: >-
+          {% set s = states('sensor.teams_availability') %}
+          {% if s in ('Available', 'AvailableIdle') %}
+            mdi:check-circle-outline
+          {% elif s in ('Busy', 'BusyIdle') %}
+            mdi:minus-circle-outline
+          {% elif s == 'DoNotDisturb' %}
+            mdi:do-not-disturb
+          {% elif s == 'BeRightBack' %}
+            mdi:clock-fast
+          {% elif s == 'Away' %}
+            mdi:clock-outline
+          {% elif s == 'Offline' %}
+            mdi:circle-off-outline
+          {% else %}
+            mdi:microsoft-teams
+          {% endif %}
+        attributes:
+          activity: "{{ state_attr('sensor.teams_availability', 'activity') }}"
+          out_of_office: "{{ state_attr('sensor.teams_availability', 'out_of_office') }}"
+          last_updated: "{{ state_attr('sensor.teams_availability', 'last_updated') }}"
+          friendly_availability: >-
+            {% set s = states('sensor.teams_availability') %}
+            {% set map = {
+              'Available':      'Available',
+              'AvailableIdle':  'Available (idle)',
+              'Busy':           'Busy',
+              'BusyIdle':       'Busy (idle)',
+              'DoNotDisturb':   'Do not disturb',
+              'BeRightBack':    'Be right back',
+              'Away':           'Away',
+              'Offline':        'Offline',
+              'PresenceUnknown':'Unknown',
+            } %}
+            {{ map.get(s, s) }}

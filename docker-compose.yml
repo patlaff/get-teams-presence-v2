@@ -1,0 +1,21 @@
+services:
+  teams-presence:
+    build: .
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      CLIENT_ID: ${CLIENT_ID}
+      TENANT_ID: ${TENANT_ID:-common}
+      POLL_INTERVAL_SECONDS: ${POLL_INTERVAL_SECONDS:-30}
+      PORT: "8080"
+      TOKEN_CACHE_PATH: /data/token_cache
+    volumes:
+      - token-cache:/data
+    # stdin_open + tty are required only for the first-run device code prompt.
+    # Once the token is cached in the volume, they can be removed.
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+volumes:
+  token-cache:

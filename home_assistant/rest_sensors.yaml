@@ -1,0 +1,25 @@
+# Drop this file into your Home Assistant packages directory or merge the
+# sensor block into your configuration.yaml.
+#
+# Replace <POLLER_HOST> with the LAN IP or hostname of the machine running
+# teams-presence-poller (e.g. 192.168.1.50 or my-pi.local).
+# Replace <PORT> with your configured port (default 8080).
+
+sensor:
+  - platform: rest
+    resource: http://<POLLER_HOST>:8080/presence
+    name: Teams Availability
+    unique_id: teams_presence_availability
+    value_template: "{{ value_json.availability }}"
+    json_attributes:
+      - activity
+      - out_of_office
+      - last_updated
+    scan_interval: 30
+
+  - platform: rest
+    resource: http://<POLLER_HOST>:8080/presence
+    name: Teams Activity
+    unique_id: teams_presence_activity
+    value_template: "{{ value_json.activity }}"
+    scan_interval: 30
